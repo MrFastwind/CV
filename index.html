@@ -15,7 +15,7 @@
     <!-- Profile selector: screen only, hidden when printing (see index.css) -->
     <div class="profile-selector" role="tablist" aria-label="CV profile"></div>
 
-    <page size="A4">
+    <page size="A4" id="page-main">
       <div class="container">
         <!-- Left Panel -->
         <div class="leftPanel">
@@ -63,6 +63,8 @@
                 <h2>Experiences</h2>
                 <ul data-partial="experiences" data-key="experiences"></ul>
               </div>
+              <!-- Certifications are moved here at runtime when they fit (see layoutPages) -->
+              <div id="cert-slot-page1"></div>
             </div>
           </div>
           <footer class="footer smallText">
@@ -72,11 +74,11 @@
       </div>
     </page>
 
-    <page size="A4">
+    <page size="A4" id="page-certifications">
       <div class="container">
         <div class="leftPanel"></div>
         <div class="rightPanel">
-          <div class="workExperience">
+          <div class="workExperience" id="certifications-section">
             <h2>Certifications & Exams</h2>
             <ul data-partial="certifications" data-key="certifications"></ul>
           </div>

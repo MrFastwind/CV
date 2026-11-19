@@ -146,6 +146,34 @@
       "programming": ["Java", "Python", "C++", "C# .NET CORE"],
       "side_skills": ["Team Player", "Problem Solver", "Knowledge Seeker"],
       "experiences": [0,1,2,3]
+    },
+    "hpc_sysadmin": {
+      "label": "HPC Engineer & Linux SysAdmin",
+      "role": "HPC Engineer - Linux System Administrator - Virtualization & Infrastructure Specialist",
+      "about": [
+        "Born December 1999, with a Computer Science and Engineering degree from the University of Bologna, I specialize in <b>High Performance Computing (HPC)</b>, parallel architectures, and <b>Linux System Administration</b>.",
+        "Experienced in managing bare-metal and virtualized infrastructure (<b>Proxmox VE</b>, <b>ESXi</b>), containerized workloads (<b>Docker</b>, <b>LXC</b>), monitoring stacks, and parallel computing algorithms using <b>OpenMP</b>, <b>MPI</b>, and <b>CUDA</b>.",
+        "Guided by <i>system reliability</i>, <i>performance optimization</i>, and <i>infrastructure automation</i> across Linux domains and compute environments."
+      ],
+      "tech_skills": ["Linux", "HPC", "Containers", "CI/CD"],
+      "programming": ["C++", "Python", "Java"],
+      "side_skills": ["Problem Solver", "Knowledge Seeker", "Team Player"],
+      "experiences": [0, 2, 3],
+      "certifications": [0, 2]
+    },
+    "backend_cloud": {
+      "label": "Backend API & Cloud Developer",
+      "role": "Backend API Developer - Cloud & Distributed Systems Engineer - DevOps",
+      "about": [
+        "Computer Science and Engineering graduate (University of Bologna) specializing in <b>Backend API Development</b>, <b>Cloud-Native Microservices</b>, and automated <b>CI/CD</b> delivery pipelines.",
+        "Experienced in building clean, resilient backend services and containerized deployments using <b>Docker</b>, <b>Kubernetes</b>, and <b>GitHub Actions</b>, with strong analytical and debugging skills.",
+        "Proficient in <b>Java</b>, <b>C# (.NET Core)</b>, <b>Python</b>, and <b>C++</b>, comfortable working independently in remote setups or collaborating within Agile engineering teams."
+      ],
+      "tech_skills": ["Containers", "CI/CD", "Linux", "HPC"],
+      "programming": ["Java", "C# .NET CORE", "Python", "C++"],
+      "side_skills": ["Problem Solver", "Bugs/Exploit Hunter", "Knowledge Seeker", "Team Player"],
+      "experiences": [1],
+      "certifications": [2]
     }
   }
 }

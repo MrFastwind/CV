@@ -5,7 +5,8 @@
 //   - "profiles": one entry per selectable CV version, each with:
 //       label          -> tab label
 //       role, about    -> scalar/paragraph copy for the profile
-//       experiences    -> array of INDEXES into the shared "experiences" list
+//       experiences,
+//       certifications -> arrays of INDEXES into the shared lists of the same name
 //       tech_skills,
 //       programming    -> arrays of skill NAMES into the shared lists
 //       side_skills    -> array of plain strings (used as-is)
@@ -29,13 +30,13 @@ function resolveSkillsByName(shared, names) {
     .filter(Boolean);
 }
 
-// Shared experiences + profile list of indexes -> resolved entries (profile order)
-function resolveExperiencesByIndex(shared, indexes) {
+// Shared list + profile list of indexes -> resolved entries (profile order)
+function resolveByIndex(shared, indexes, label) {
   if (!indexes) return shared;
   return indexes
     .map(function (i) {
       var entry = (shared || [])[i];
-      if (entry === undefined) console.warn("CV: experience index out of range: " + i);
+      if (entry === undefined) console.warn("CV: " + label + " index out of range: " + i);
       return entry;
     })
     .filter(Boolean);
@@ -49,13 +50,13 @@ function buildProfileContext(data, profileKey) {
     name: data.name,
     contacts: data.contacts,
     education: data.education,
-    certifications: data.certifications,
+    certifications: resolveByIndex(data.certifications, profile.certifications, "certification"),
     role: profile.role !== undefined ? profile.role : data.role,
     about: profile.about !== undefined ? profile.about : data.about,
     tech_skills: resolveSkillsByName(data.tech_skills, profile.tech_skills),
     programming: resolveSkillsByName(data.programming, profile.programming),
     side_skills: profile.side_skills !== undefined ? profile.side_skills : data.side_skills,
-    experiences: resolveExperiencesByIndex(data.experiences, profile.experiences)
+    experiences: resolveByIndex(data.experiences, profile.experiences, "experience")
   };
 }
 
@@ -96,6 +97,45 @@ function renderCV(data) {
   });
 }
 
+// Page fitting --------------------------------------------
+// Experiences live on the first A4 page; certifications normally get their own
+// second page. When both fit together, move certifications onto the first page
+// and hide the second one so the CV prints as a single page.
+function layoutPages() {
+  var section = document.getElementById("certifications-section");
+  if (!section) return;
+
+  var page1 = document.getElementById("page-main");
+  var page2 = document.getElementById("page-certifications");
+  var slot = document.getElementById("cert-slot-page1");
+  var panel2 = page2.querySelector(".rightPanel");
+  var footer2 = panel2.querySelector(".footer");
+
+  // Always start from the safe two-page arrangement before measuring.
+  page2.style.display = "";
+  section.style.display = "";
+  if (section.parentNode !== panel2) panel2.insertBefore(section, footer2);
+
+  // Nothing to show: no second page either.
+  if (!section.querySelectorAll("ul li").length) {
+    section.style.display = "none";
+    page2.style.display = "none";
+    return;
+  }
+
+  // Try merging onto the first page, then check for overflow.
+  slot.appendChild(section);
+
+  var panel1 = page1.querySelector(".rightPanel");
+  var fits = panel1.scrollHeight <= panel1.clientHeight + 2;
+
+  if (fits) {
+    page2.style.display = "none";
+  } else {
+    panel2.insertBefore(section, footer2);
+  }
+}
+
 // Profile selector ---------------------------------------
 // The tab keys are the profile keys; the URL hash uses dashes
 // (#it-operator) while JSON uses underscores ("it_operator").
@@ -115,6 +155,7 @@ function selectProfile(data, profileKey) {
   }
 
   renderCV(buildProfileContext(data, profileKey));
+  layoutPages();
 
   $(".profile-tab").each(function () {
     var active = $(this).attr("data-profile") === profileKey;
@@ -166,6 +207,12 @@ function initProfileSelector(data) {
 }
 
 $(function () {
+  // Web fonts load after first paint and can change text height, so re-measure.
+  $(window).on("load", layoutPages);
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(layoutPages);
+  }
+
   // Prefer data.json when served over HTTP; fall back to the inline CV_DATA
   // (data.js) when fetch is unavailable or blocked (e.g. file://).
   $.getJSON("data.json")
