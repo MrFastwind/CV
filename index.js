@@ -46,18 +46,399 @@ function resolveByIndex(shared, indexes, label) {
 // Keys the profile does not override fall back to the shared values.
 function buildProfileContext(data, profileKey) {
   var profile = data.profiles[profileKey] || {};
+  var settings = data.settings || {};
   return {
     name: data.name,
     contacts: data.contacts,
-    education: data.education,
+    education: (data.education || []).map(function (entry, index) {
+      var selection = profile.coursework && profile.coursework[index];
+      if (selection === undefined) return entry;
+      return Object.assign({}, entry, {
+        coursework: resolveByIndex(entry.coursework, selection, "coursework " + index)
+      });
+    }),
     certifications: resolveByIndex(data.certifications, profile.certifications, "certification"),
     role: profile.role !== undefined ? profile.role : data.role,
     about: profile.about !== undefined ? profile.about : data.about,
+    summary: profile.summary !== undefined ? profile.summary : data.summary,
+    projects: settings.show_projects === false
+      ? []
+      : resolveByIndex(data.projects, profile.projects, "project"),
+    skill_groups: profile.skill_groups !== undefined ? profile.skill_groups : data.skill_groups,
     tech_skills: resolveSkillsByName(data.tech_skills, profile.tech_skills),
     programming: resolveSkillsByName(data.programming, profile.programming),
     side_skills: profile.side_skills !== undefined ? profile.side_skills : data.side_skills,
     experiences: resolveByIndex(data.experiences, profile.experiences, "experience")
   };
+}
+
+// Display state (layout / style / page) -------------------
+var DISPLAY_DEFAULTS = { layout: "sidebar", style: "classic", page: "a4" };
+var DISPLAY_ALLOWED = {
+  layout: ["sidebar", "jakes"],
+  style: ["classic", "modern", "compact"],
+  page: ["a4", "letter"]
+};
+
+var cvState = {
+  data: null,
+  profileKey: null,
+  context: null,
+  layout: DISPLAY_DEFAULTS.layout,
+  style: DISPLAY_DEFAULTS.style,
+  page: DISPLAY_DEFAULTS.page
+};
+
+// URL query wins over localStorage, which wins over defaults.
+function loadDisplayOptions() {
+  var stored = {};
+  try {
+    stored = JSON.parse(window.localStorage.getItem("cv-display") || "{}");
+  } catch (e) {
+    stored = {};
+  }
+  var params = new URLSearchParams(window.location.search);
+  Object.keys(DISPLAY_ALLOWED).forEach(function (key) {
+    var value = params.get(key) || stored[key];
+    if (DISPLAY_ALLOWED[key].indexOf(value) !== -1) cvState[key] = value;
+  });
+}
+
+function persistDisplayOptions() {
+  try {
+    window.localStorage.setItem(
+      "cv-display",
+      JSON.stringify({ layout: cvState.layout, style: cvState.style, page: cvState.page })
+    );
+  } catch (e) {
+    /* private mode / storage disabled: URL still carries the state */
+  }
+  if (window.history && window.history.replaceState) {
+    var url = new URL(window.location.href);
+    Object.keys(DISPLAY_ALLOWED).forEach(function (key) {
+      url.searchParams.set(key, cvState[key]);
+    });
+    window.history.replaceState(null, "", url.pathname + "?" + url.searchParams.toString() + url.hash);
+  }
+}
+
+// Shared data -> shape expected by the jakes* Handlebars partials.
+function contactView(contact) {
+  var url = null;
+  var text = contact.value;
+  if (contact.type === "email") url = "mailto:" + contact.value;
+  else if (contact.type === "linkedin") {
+    url = "https://www.linkedin.com/" + contact.value;
+    text = "linkedin.com/" + contact.value.replace(/^\/+/, "");
+  } else if (contact.type === "github") {
+    url = /^https?:\/\//.test(contact.value)
+      ? contact.value
+      : "https://" + contact.value.replace(/^\/+/, "");
+  }
+  return { text: text, url: url, type: contact.type };
+}
+
+function buildJakesContext(context) {
+  var contactOrder = { email: 0, linkedin: 1, github: 2, location: 3 };
+  var contacts = (context.contacts || [])
+    .filter(function (c) {
+      // The sidebar shows "shared via e-mail"; the ATS bar needs real values only.
+      return !(c.type === "phone" && /shared/i.test(c.value));
+    })
+    .map(contactView)
+    .sort(function (a, b) {
+      return (contactOrder[a.type] === undefined ? 9 : contactOrder[a.type]) -
+        (contactOrder[b.type] === undefined ? 9 : contactOrder[b.type]);
+    });
+
+  return {
+    name: context.name,
+    role: context.role,
+    summary: context.summary || "",
+    contacts: contacts,
+    education: (context.education || []).map(function (e) {
+      return {
+        institution: e.institution,
+        degree: e.title,
+        period: e.period,
+        location: e.location || "",
+        coursework: Array.isArray(e.coursework) ? e.coursework.join(", ") : (e.coursework || "")
+      };
+    }),
+    experiences: (context.experiences || []).map(function (e) {
+      return {
+        role: e.position,
+        company: e.company,
+        period: e.period,
+        location: e.location || "",
+        description: e.description || "",
+        bullets: e.points || [],
+        skills: (e.skills || []).join(", ")
+      };
+    }),
+    projects: (context.projects || []).map(function (p) {
+      return {
+        title: p.title,
+        stack: p.stack || "",
+        period: p.period || "",
+        bullets: p.points || [],
+        link: p.link || ""
+      };
+    }),
+    skill_groups: context.skill_groups || []
+  };
+}
+
+function createJakesPage() {
+  var page = document.createElement("div");
+  page.className = "jakes-page";
+  var content = document.createElement("div");
+  content.className = "jakes-content";
+  page.appendChild(content);
+  return { page: page, content: content };
+}
+
+function renderJakes() {
+  if (!cvState.context) return;
+  var root = document.getElementById("jakes-pages");
+  if (!root) return;
+
+  var partial = Handlebars.partials.jakesResume;
+  var output = typeof partial === "function"
+    ? partial(buildJakesContext(cvState.context))
+    : Handlebars.compile(partial)(buildJakesContext(cvState.context));
+
+  var source = document.createElement("div");
+  source.className = "jakes-content";
+  source.innerHTML = output;
+
+  paginateJakes(root, source);
+  measureJakesFit();
+}
+
+// Flow the rendered resume into as many fixed-size sheets as it needs. Blocks
+// are moved whole (entries, skill rows), so a line is never cut in half; a
+// section that spans pages repeats its heading on the next sheet.
+function paginateJakes(root, source) {
+  root.innerHTML = "";
+
+  var first = createJakesPage();
+  root.appendChild(first.page);
+  var current = first.content;
+
+  var style = window.getComputedStyle(first.page);
+  var available = first.page.clientHeight -
+    parseFloat(style.paddingTop) - parseFloat(style.paddingBottom);
+
+  function fits() {
+    return current.getBoundingClientRect().height <= available + 0.5;
+  }
+
+  function nextPage() {
+    var created = createJakesPage();
+    root.appendChild(created.page);
+    current = created.content;
+  }
+
+  var blocks = [];
+  Array.prototype.forEach.call(source.children, function (child) {
+    if (child.tagName === "MAIN") {
+      Array.prototype.push.apply(blocks, Array.prototype.slice.call(child.children));
+    } else {
+      blocks.push(child);
+    }
+  });
+
+  if (!(available > 0)) {
+    // The layout is hidden and has no metrics; keep the content in one sheet.
+    current.appendChild(source);
+    return;
+  }
+
+  function placeWhole(block) {
+    current.appendChild(block);
+    if (fits()) return true;
+    current.removeChild(block);
+    nextPage();
+    current.appendChild(block);
+    return fits();
+  }
+
+  function flowSection(section) {
+    var heading = section.querySelector("h2");
+    var body = null;
+    Array.prototype.forEach.call(section.children, function (child) {
+      if (!body && child !== heading) body = child;
+    });
+
+    var units = [];
+    var wrapperTag = null;
+    var wrapperClass = "";
+    if (body && body.children.length > 1 &&
+        (body.classList.contains("jake-list") ||
+         body.classList.contains("skills-block") ||
+         body.classList.contains("summary-text"))) {
+      wrapperTag = body.tagName;
+      wrapperClass = body.className;
+      units = Array.prototype.slice.call(body.children);
+    } else if (body) {
+      units = [body];
+    }
+
+    var sectionEl = null;
+    var wrapperEl = null;
+
+    function ensureSection() {
+      if (sectionEl && sectionEl.parentNode === current) return;
+      sectionEl = document.createElement(section.tagName);
+      if (section.className) sectionEl.className = section.className;
+      if (heading) sectionEl.appendChild(heading.cloneNode(true));
+      if (wrapperTag) {
+        wrapperEl = document.createElement(wrapperTag);
+        if (wrapperClass) wrapperEl.className = wrapperClass;
+        sectionEl.appendChild(wrapperEl);
+      } else {
+        wrapperEl = sectionEl;
+      }
+      current.appendChild(sectionEl);
+    }
+
+    function dropIfEmpty() {
+      if (!sectionEl || sectionEl.parentNode !== current) return;
+      if (wrapperTag) {
+        if (wrapperEl && wrapperEl.children.length === 0) {
+          current.removeChild(sectionEl);
+          sectionEl = null;
+          wrapperEl = null;
+        }
+      } else if (sectionEl.children.length <= 1) {
+        current.removeChild(sectionEl);
+        sectionEl = null;
+        wrapperEl = null;
+      }
+    }
+
+    function tryPlace(unit) {
+      ensureSection();
+      var host = wrapperTag ? wrapperEl : sectionEl;
+      host.appendChild(unit);
+      if (fits()) return true;
+      host.removeChild(unit);
+      dropIfEmpty();
+      return false;
+    }
+
+    units.forEach(function (unit) {
+      if (tryPlace(unit)) return;
+      nextPage();
+      if (tryPlace(unit)) return;
+      // A single unit taller than a whole page: keep it rather than lose it.
+      ensureSection();
+      (wrapperTag ? wrapperEl : sectionEl).appendChild(unit);
+    });
+  }
+
+  blocks.forEach(function (block) {
+    if (block.classList && block.classList.contains("resume-section")) {
+      flowSection(block);
+    } else {
+      placeWhole(block);
+    }
+  });
+}
+
+// Screen-only page usage indicator for the ATS layout.
+function measureJakesFit() {
+  var badge = document.getElementById("fit-status");
+  if (!badge) return;
+
+  if (cvState.layout !== "jakes") {
+    badge.hidden = true;
+    return;
+  }
+
+  var root = document.getElementById("jakes-pages");
+  var pages = root ? root.querySelectorAll(".jakes-page") : [];
+  if (!pages.length) return;
+
+  var last = pages[pages.length - 1];
+  var content = last.querySelector(".jakes-content");
+  var style = window.getComputedStyle(last);
+  var available = last.clientHeight -
+    parseFloat(style.paddingTop) - parseFloat(style.paddingBottom);
+  var used = content.getBoundingClientRect().height;
+  var overflow = used > available + 1;
+  var pct = available > 0 ? Math.round((used / available) * 100) : 0;
+
+  badge.hidden = false;
+  badge.classList.toggle("is-over", overflow);
+  if (overflow) {
+    badge.textContent = "Overflow: " + Math.ceil(used - available) + "px past one page";
+  } else if (pages.length > 1) {
+    badge.textContent = pages.length + " pages \u00b7 " + pct + "% used on page " + pages.length;
+  } else {
+    badge.textContent = "1 page \u00b7 " + pct + "% used";
+  }
+}
+
+function applyDisplayOptions(render) {
+  document.body.setAttribute("data-layout", cvState.layout);
+  document.body.setAttribute("data-style", cvState.style);
+  document.body.setAttribute("data-page", cvState.page);
+
+  var sidebar = document.getElementById("layout-sidebar");
+  var jakes = document.getElementById("layout-jakes");
+  if (sidebar) sidebar.hidden = cvState.layout !== "sidebar";
+  if (jakes) jakes.hidden = cvState.layout !== "jakes";
+
+  var pageSelect = document.getElementById("page-select");
+  if (pageSelect) {
+    var ats = cvState.layout === "jakes";
+    pageSelect.disabled = !ats;
+    pageSelect.title = ats ? "Page size for the ATS layout" : "Available in the ATS layout";
+  }
+
+  var styleSelect = document.getElementById("style-select");
+  if (styleSelect) {
+    var atsStyle = cvState.layout === "jakes";
+    styleSelect.disabled = !atsStyle;
+    styleSelect.title = atsStyle
+      ? "Typography for the ATS layout"
+      : "Available in the ATS layout";
+  }
+
+  persistDisplayOptions();
+  measureJakesFit();
+
+  if (!render) return;
+  if (cvState.layout === "jakes") renderJakes();
+  else if (cvState.data) layoutPages();
+}
+
+function initDisplayOptions() {
+  loadDisplayOptions();
+
+  $("#layout-select").val(cvState.layout);
+  $("#style-select").val(cvState.style);
+  $("#page-select").val(cvState.page);
+
+  $("#layout-select").on("change", function () {
+    cvState.layout = this.value;
+    applyDisplayOptions(true);
+  });
+  $("#style-select").on("change", function () {
+    cvState.style = this.value;
+    applyDisplayOptions(true);
+  });
+  $("#page-select").on("change", function () {
+    cvState.page = this.value;
+    applyDisplayOptions(true);
+  });
+  $("#print-button").on("click", function () {
+    window.print();
+  });
+
+  applyDisplayOptions(false);
 }
 
 // Render the whole page from a single flat data object.
@@ -102,6 +483,9 @@ function renderCV(data) {
 // second page. When both fit together, move certifications onto the first page
 // and hide the second one so the CV prints as a single page.
 function layoutPages() {
+  // The ATS layout has its own single page and never moves certifications.
+  if (cvState.layout === "jakes") return;
+
   var section = document.getElementById("certifications-section");
   if (!section) return;
 
@@ -154,8 +538,13 @@ function selectProfile(data, profileKey) {
     return;
   }
 
-  renderCV(buildProfileContext(data, profileKey));
-  layoutPages();
+  cvState.data = data;
+  cvState.profileKey = profileKey;
+  cvState.context = buildProfileContext(data, profileKey);
+
+  renderCV(cvState.context);
+  if (cvState.layout === "jakes") renderJakes();
+  else layoutPages();
 
   $(".profile-tab").each(function () {
     var active = $(this).attr("data-profile") === profileKey;
@@ -167,7 +556,7 @@ function selectProfile(data, profileKey) {
   var hash = profileKeyToHash(profileKey);
   if (window.location.hash.replace(/^#/, "") !== hash) {
     if (window.history && window.history.replaceState) {
-      window.history.replaceState(null, "", "#" + hash);
+      window.history.replaceState(null, "", window.location.pathname + window.location.search + "#" + hash);
     } else {
       window.location.hash = hash;
     }
@@ -207,16 +596,32 @@ function initProfileSelector(data) {
 }
 
 $(function () {
-  // Web fonts load after first paint and can change text height, so re-measure.
-  $(window).on("load", layoutPages);
+  // Web fonts load after first paint and can change text height, so re-flow.
+  $(window).on("load", function () {
+    if (cvState.layout === "jakes") renderJakes();
+    else layoutPages();
+  });
   if (document.fonts && document.fonts.ready) {
-    document.fonts.ready.then(layoutPages);
+    document.fonts.ready.then(function () {
+      if (cvState.layout === "jakes") renderJakes();
+      else layoutPages();
+    });
   }
+
+  var resizeTimer;
+  $(window).on("resize", function () {
+    window.clearTimeout(resizeTimer);
+    resizeTimer = window.setTimeout(function () {
+      if (cvState.layout === "jakes") renderJakes();
+      else measureJakesFit();
+    }, 120);
+  });
 
   // Prefer data.json when served over HTTP; fall back to the inline CV_DATA
   // (data.js) when fetch is unavailable or blocked (e.g. file://).
   $.getJSON("data.json")
     .done(function (data) {
+      initDisplayOptions();
       initProfileSelector(data);
     })
     .fail(function () {
@@ -225,6 +630,7 @@ $(function () {
         console.error("CV: no fallback data available");
         return;
       }
+      initDisplayOptions();
       initProfileSelector(CV_DATA);
     });
 });

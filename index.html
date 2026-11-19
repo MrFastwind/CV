@@ -6,15 +6,42 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Archivo+Narrow&family=Julius+Sans+One&family=Open+Sans&family=Source+Sans+Pro&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Archivo+Narrow&family=EB+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Inter:wght@400;600;700&family=Julius+Sans+One&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Open+Sans&family=Source+Sans+Pro&display=swap"
       rel="stylesheet"
     />
     <link rel="stylesheet" href="index.css" />
+    <link rel="stylesheet" href="jakes.css" />
   </head>
-  <body>
+  <body data-layout="sidebar" data-style="classic" data-page="a4">
+    <!-- Display options: screen only, hidden when printing -->
+    <div class="cv-toolbar" role="toolbar" aria-label="CV display options">
+      <label>Layout
+        <select id="layout-select">
+          <option value="sidebar">Sidebar (current)</option>
+          <option value="jakes">ATS Single Column</option>
+        </select>
+      </label>
+      <label>Style
+        <select id="style-select">
+          <option value="classic">Classic Serif</option>
+          <option value="modern">Modern Sans</option>
+          <option value="compact">Compact</option>
+        </select>
+      </label>
+      <label>Page
+        <select id="page-select">
+          <option value="a4">A4</option>
+          <option value="letter">US Letter</option>
+        </select>
+      </label>
+      <button type="button" id="print-button">Print / Save PDF</button>
+    </div>
+
     <!-- Profile selector: screen only, hidden when printing (see index.css) -->
     <div class="profile-selector" role="tablist" aria-label="CV profile"></div>
 
+    <!-- Existing two-column layout -->
+    <div id="layout-sidebar" class="cv-layout">
     <page size="A4" id="page-main">
       <div class="container">
         <!-- Left Panel -->
@@ -88,6 +115,19 @@
         </div>
       </div>
     </page>
+    </div>
+
+    <!-- ATS single-column layout (rendered by index.js) -->
+    <div id="layout-jakes" class="cv-layout" hidden>
+      <div id="jakes-pages">
+        <div class="jakes-page" id="jakes-page">
+          <div class="jakes-content" id="jakes-content"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Screen-only one-page fit indicator -->
+    <div class="fit-status" id="fit-status" role="status" aria-live="polite" hidden></div>
   </body>
   <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/handlebars.js/4.7.8/handlebars.min.js"></script>

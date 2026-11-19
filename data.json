@@ -1,11 +1,16 @@
 {
   "name": "Kevin Arfelli",
 
+  "settings": {
+    "show_projects": true
+  },
+
   "contacts": [
     { "type": "email",    "value": "kevin.arfelli@yahoo.it" },
     { "type": "phone",    "value": "shared via e-mail" },
     { "type": "location", "value": "Ravenna, Italy" },
-    { "type": "linkedin", "value": "in/kevin-arfelli/" }
+    { "type": "linkedin", "value": "in/kevin-arfelli/" },
+    { "type": "github",   "value": "github.com/mrfastwind" }
   ],
 
   "tech_skills": [
@@ -20,7 +25,7 @@
     { "name": "Java",        "years": "13 year" },
     { "name": "Python",      "years": "10 year" },
     { "name": "C++",         "years": "6 year" },
-    { "name": "C# .NET CORE", "years": "5 year" }
+    { "name": "C# ASP.NET CORE", "years": "4 year" }
   ],
 
   "side_skills": [
@@ -35,7 +40,21 @@
     {
       "title": "Bachelor's Degree in Computer Science and Engineering",
       "institution": "The University of Bologna",
-      "period": "2018 - 2026"
+      "period": "2018 - 2026",
+      "coursework": [
+        "Algorithms and Data Structures",
+        "Software Engineering",
+        "Operating Systems",
+        "Distributed Systems",
+        "Computer Networks",
+        "Computer Architecture",
+        "Databases",
+        "Object-Oriented Programming",
+        "Web Technologies",
+        "Artificial Intelligence",
+        "Information Security",
+        "Probability and Statistics"
+      ]
     },
     {
       "title": "HighSchool Qualification in Information Tecnology",
@@ -51,10 +70,10 @@
       "company": "Personal Project",
       "description": "System Administrator of Virtual Environments Servers (Proxmox VE) and Internal Services.",
       "points": [
-        "Proxmox administration",
-        "LXC and Docker containers",
-        "Monitoring, Security and Automation",
-        "System Integration in Linux Domains"
+        "Administer Proxmox VE hosts and internal services across a multi-node virtual environment.",
+        "Run LXC and Docker workloads with monitoring, backup and access controls.",
+        "Automate provisioning, updates and health checks to reduce manual maintenance.",
+        "Integrate Linux services and domains while documenting topology and recovery steps."
       ],
       "skills": ["Proxmox", "LXC", "Docker", "Prometheus", "Grafana"]
     },
@@ -64,21 +83,22 @@
       "company": "Freelancer",
       "description": "Automation Engineer. Responsible of Developing Continuos Integration and Delivery Pipelines.",
       "points": [
-        "Github actions Workflows Development",
-        "Steam Deploy Pipeline",
-        "Docker Containers & Container Deployments"
+        "Developed GitHub Actions workflows for continuous integration and delivery.",
+        "Built the Steam deployment pipeline from build artifacts through release.",
+        "Containerized services with Docker and automated their deployment.",
+        "Standardized pipeline steps so releases stayed repeatable across projects."
       ],
       "skills": ["Docker", "Github Actions"]
     },
     {
       "position": "Junior IT Operator",
-      "period": "Jun 2017 - Feb 2017",
+      "period": "Jan 2017 - Feb 2017",
       "company": "Spring Italia S.r.l.",
       "description": "Junior System Administrator and IT Technician team. Responsible of automation and installations.",
       "points": [
-        "Script Automation",
-        "Device Maintenance",
-        "Server & Workstation Installations"
+        "Automated recurring administration tasks with scripts, reducing manual steps.",
+        "Maintained servers and workstations and handled hardware/software installations.",
+        "Supported device lifecycle management and on-site technical interventions."
       ],
       "skills": ["Python"]
     },
@@ -88,9 +108,9 @@
       "company": "ITIS \"Nullo Baldini\" of Ravenna",
       "description": "Junior System Administrator and IT Technician team. Responsible of the network infrastructure, workstations and servers.",
       "points": [
-        "IT Networking and Security, of a multi floor building.",
-        "Virtual Environments Server (ESXi)",
-        "Technical Intervention on workstations and servers"
+        "Managed networking and security for a multi-floor building.",
+        "Maintained an ESXi virtual environment and the services hosted on it.",
+        "Performed technical interventions on workstations, servers and network equipment."
       ],
       "skills": ["ESXi", "IT Networking"]
     }
@@ -120,10 +140,66 @@
     }
   ],
 
+  "projects": [
+    {
+      "title": "Containerized CI/CD Delivery Pipeline",
+      "stack": "GitHub Actions · Docker · Bash",
+      "period": "2023",
+      "points": [
+        "Built reusable GitHub Actions workflows for build, test, image packaging and delivery.",
+        "Reduced release handling to a single workflow dispatch with versioned, reproducible artifacts.",
+        "Added container-based deployment steps so staging and production share one pipeline definition."
+      ],
+      "link": "https://github.com/MrFastwind/Deployable-CICD"
+    },
+    {
+      "title": "MilkyShots",
+      "stack": ".NET 10, C#, Blazor WebAssembly, ASP.NET Core, EF Core, Docker",
+      "period": "",
+      "points": [
+        "Built a multi-service media and asset platform with a Blazor WebAssembly client (MilkStream) and ASP.NET Core Web API (Lactose) backed by PostgreSQL with pgvector.",
+        "Integrated a standalone ONNX inference microservice (Whey) for embeddings and tagging, background jobs (such as filesystem crawling), and fine-grained per-entity visibility rules.",
+        "Containerized the solution across Docker Compose profiles (including GPU inference and debug overrides) with custom Roslyn analyzers and enforced XML documentation."
+      ],
+      "link": "https://git.r3d.codes/MilkyShots/MilkyShots"
+    },
+    {
+      "title": "HPC Parallel Algorithms Coursework",
+      "stack": "C++ · OpenMP · MPI · CUDA",
+      "period": "2021",
+      "points": [
+        "Implemented shared-memory, message-passing and GPU versions of compute-intensive algorithms.",
+        "Benchmarked parallel speed-up against serial baselines and documented the main bottlenecks.",
+        "Tuned thread and block sizing to improve scaling on the departmental HPC environment."
+      ],
+      "link": ""
+    }
+  ],
+
+  "skill_groups": [
+    {
+      "label": "Languages",
+      "items": ["Java", "Python", "C# (.NET Core)", "C++", "Bash", "SQL"]
+    },
+    {
+      "label": "Cloud & Containers",
+      "items": ["Docker", "Kubernetes", "Proxmox VE", "LXC", "Linux", "ESXi"]
+    },
+    {
+      "label": "CI/CD & DevOps",
+      "items": ["GitHub Actions", "Automated Pipelines", "Prometheus", "Grafana", "Git"]
+    },
+    {
+      "label": "Systems & Concepts",
+      "items": ["Distributed Systems", "REST APIs", "HPC (OpenMP/MPI/CUDA)", "Networking", "Security Hardening"]
+    }
+  ],
+
   "profiles": {
     "developer": {
       "label": "Developer",
       "role": "Software Developer - DevOp - HPC Engineer - Software Integration",
+      "summary": "Backend-focused software engineer building distributed services, microservices and automation tooling. Comfortable across Java, C#, Python and C++, with hands-on HPC and CI/CD experience.",
       "about": [
         "Born December 1999, I have an academic background spanning Software Development and IT Management. I'm a passionate Software Engineer, specializing in <b>Backend Systems</b>, which goes from monoliths to <b>Microservices</b>. A big fan of <b>Workflows Automation</b> and <b>Distributed Computing</b>.",
         "I have experience designing and developing software guided by principles of code <i>Cleanness</i> and <i>Pragmatism</i>.",
@@ -132,11 +208,14 @@
       "tech_skills": ["Linux", "Containers", "IOT", "CI/CD", "HPC"],
       "programming": ["Java", "Python", "C++", "C# .NET CORE"],
       "side_skills": ["Mentor", "Problem Solver", "Bugs/Exploit Hunter", "Knowledge Seeker"],
-      "experiences": [0, 1, 2, 3]
+      "experiences": [0, 1, 2, 3],
+      "projects": [0, 2],
+      "coursework": { "0": [0, 1, 6, 7, 8] }
     },
     "it_operator": {
       "label": "IT Operator",
       "role": "System Administrator - IT Operator - Infrastructure & Integration Engineer",
+      "summary": "Infrastructure and systems engineer managing Linux, Proxmox VE and containerized services. Focused on reliability, security hardening and automated operations across virtualized environments.",
       "about": [
         "Born December 1999, I have an academic background spanning Software Development and IT Management. I'm a passionate Software Engineer, specializing  in <b>System Administration</b> and <b>Infrastructure Management</b>, from bare-metal servers to <b>Virtual Environments</b> and containerized services. A big fan of <b>Orchestration</b>, <b>Security Hardening</b> and <b>Service Automation</b>.",
         "I have experience designing and developing software guided by parameters of <i>reliability</i>, <i>security</i> and <i>documentation quality</i>, with a pragmatic approach to incident handling, maintenance and structured planning.",
@@ -145,11 +224,14 @@
       "tech_skills": ["Linux", "Containers", "IOT", "CI/CD",  "HPC"],
       "programming": ["Java", "Python", "C++", "C# .NET CORE"],
       "side_skills": ["Team Player", "Problem Solver", "Knowledge Seeker"],
-      "experiences": [0,1,2,3]
+      "experiences": [0,1,2,3],
+      "projects": [0, 1],
+      "coursework": { "0": [2, 4, 5, 6, 10] }
     },
     "hpc_sysadmin": {
       "label": "HPC Engineer & Linux SysAdmin",
       "role": "HPC Engineer - Linux System Administrator - Virtualization & Infrastructure Specialist",
+      "summary": "HPC and Linux systems engineer working with parallel algorithms, virtualized infrastructure and monitoring. Experienced in OpenMP, MPI, CUDA and bare-metal/Proxmox operations.",
       "about": [
         "Born December 1999, with a Computer Science and Engineering degree from the University of Bologna, I specialize in <b>High Performance Computing (HPC)</b>, parallel architectures, and <b>Linux System Administration</b>.",
         "Experienced in managing bare-metal and virtualized infrastructure (<b>Proxmox VE</b>, <b>ESXi</b>), containerized workloads (<b>Docker</b>, <b>LXC</b>), monitoring stacks, and parallel computing algorithms using <b>OpenMP</b>, <b>MPI</b>, and <b>CUDA</b>.",
@@ -159,21 +241,43 @@
       "programming": ["C++", "Python", "Java"],
       "side_skills": ["Problem Solver", "Knowledge Seeker", "Team Player"],
       "experiences": [0, 2, 3],
-      "certifications": [0, 2]
+      "projects": [1, 2],
+      "certifications": [0, 2],
+      "coursework": { "0": [0, 2, 3, 5, 11] }
     },
     "backend_cloud": {
       "label": "Backend API & Cloud Developer",
       "role": "Backend API Developer - Cloud & Distributed Systems Engineer - DevOps",
+      "summary": "Backend and cloud engineer building resilient APIs, containerized microservices and automated delivery pipelines. Focused on distributed systems, Kubernetes and CI/CD across Linux environments.",
       "about": [
         "Computer Science and Engineering graduate (University of Bologna) specializing in <b>Backend API Development</b>, <b>Cloud-Native Microservices</b>, and automated <b>CI/CD</b> delivery pipelines.",
         "Experienced in building clean, resilient backend services and containerized deployments using <b>Docker</b>, <b>Kubernetes</b>, and <b>GitHub Actions</b>, with strong analytical and debugging skills.",
-        "Proficient in <b>Java</b>, <b>C# (.NET Core)</b>, <b>Python</b>, and <b>C++</b>, comfortable working independently in remote setups or collaborating within Agile engineering teams."
+        "Proficient in <b>Java</b>, <b>C# (ASP.NET Core)</b>, <b>Python</b>, and <b>C++</b>, comfortable working independently in remote setups or collaborating within Agile engineering teams."
       ],
       "tech_skills": ["Containers", "CI/CD", "Linux", "HPC"],
       "programming": ["Java", "C# .NET CORE", "Python", "C++"],
       "side_skills": ["Problem Solver", "Bugs/Exploit Hunter", "Knowledge Seeker", "Team Player"],
       "experiences": [1],
-      "certifications": [2]
+      "projects": [0, 1],
+      "certifications": [2],
+      "coursework": { "0": [0, 2, 3, 4, 6, 10] }
+    },
+    "junior_swe": {
+      "label": "Junior Backend Software Engineer",
+      "role": "Junior Software Engineer - Backend & API Developer",
+      "summary": "Backend-focused Computer Science and Engineering graduate (University of Bologna) with strong analytical, debugging, and problem-solving skills. Experienced in writing clean, tested, and well-documented code across Java, and C# (ASP.NET Core), with solid foundations in databases, REST APIs, and Git/GitHub workflows.",
+      "about": [
+        "Computer Science and Engineering graduate (University of Bologna) specializing in <b>Backend Development</b>, <b>REST APIs</b>, and <b>Relational Databases</b>.",
+        "Experienced in designing, testing, and debugging reliable server-side applications and automation tooling across <b>Java</b>, <b>Python</b>, and <b>C# (.NET Core)</b>, using <b>Git</b> and <b>GitHub</b> for version control, code reviews, and CI/CD pipelines.",
+        "Guided by <i>clean, maintainable code</i>, <i>system reliability</i>, and <i>clear technical documentation</i>—comfortable working independently in remote setups or collaborating within Agile engineering teams."
+      ],
+      "tech_skills": ["CI/CD", "Linux", "Containers", "IOT"],
+      "programming": ["Java", "Python", "C# ASP.NET CORE", "C++"],
+      "side_skills": ["Problem Solver", "Bugs/Exploit Hunter", "Team Player", "Knowledge Seeker"],
+      "experiences": [1, 0, 2],
+      "projects": [1, 0, 2],
+      "certifications": [2, 0],
+      "coursework": { "0":[1, 6, 3, 0, 7, 10, 2] }
     }
   }
 }

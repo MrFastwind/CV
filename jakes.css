@@ -1,0 +1,423 @@
+/* ==========================================================================
+   ATS single-column resume (Jake's Resume style)
+   Based on style2/index.css, scoped so the existing sidebar layout is intact.
+   ========================================================================== */
+
+/* Toolbar (screen only) --------------------------------------------------- */
+.cv-toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35cm;
+  padding: 0.3cm 0.5cm;
+  background: #1b1b2f;
+  border-bottom: 1px solid #0e0e3a;
+  font-family: "Open Sans", sans-serif;
+  font-size: 12px;
+  color: #f2f2f7;
+}
+
+.cv-toolbar label {
+  display: flex;
+  align-items: center;
+  gap: 0.15cm;
+}
+
+.cv-toolbar select {
+  font-family: inherit;
+  font-size: 12px;
+  padding: 3px 6px;
+  border: 1px solid #5b5b85;
+  border-radius: 3px;
+  background: #ffffff;
+  color: #111111;
+}
+
+.cv-toolbar button {
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 4px 12px;
+  border: 1px solid #ffffff;
+  border-radius: 3px;
+  background: #ffffff;
+  color: #1b1b2f;
+  cursor: pointer;
+}
+
+.cv-toolbar button:hover {
+  background: #dcdce8;
+}
+
+.cv-toolbar select:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* Screen-only one-page indicator ----------------------------------------- */
+.fit-status {
+  position: fixed;
+  right: 14px;
+  bottom: 14px;
+  z-index: 60;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: #153d2a;
+  color: #ffffff;
+  font-family: "Open Sans", sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+}
+
+.fit-status.is-over {
+  background: #7a1212;
+}
+
+/* Page shell ------------------------------------------------------------- */
+body[data-layout="jakes"] {
+  width: auto;
+  height: auto;
+  min-height: 100vh;
+  margin: 0;
+  background: #d4d4d8;
+  color: #111111;
+  font-family: "EB Garamond", "Computer Modern Serif", Georgia, "Times New Roman", serif;
+  font-size: 10.5pt;
+  line-height: 1.28;
+  -webkit-font-smoothing: antialiased;
+}
+
+.cv-layout[hidden] {
+  display: none !important;
+}
+
+.jakes-page {
+  --j-font: "EB Garamond", "Computer Modern Serif", Georgia, "Times New Roman", serif;
+  --j-size: 10.5pt;
+  --j-line: 1.28;
+  --j-name: 23pt;
+  --j-heading: 12pt;
+  --j-rule: 0.85pt;
+  --j-entry-gap: 0.22cm;
+  --j-section-gap: 0.26cm;
+  --j-pad-y: 1.1cm;
+  --j-pad-x: 1.25cm;
+
+  box-sizing: border-box;
+  width: 21cm;
+  height: 29.7cm;
+  margin: 0 auto 0.6cm;
+  padding: var(--j-pad-y) var(--j-pad-x) 0.95cm;
+  background: #ffffff;
+  color: #111111;
+  font-family: var(--j-font);
+  font-size: var(--j-size);
+  line-height: var(--j-line);
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.14);
+}
+
+body[data-page="letter"] .jakes-page {
+  width: 8.5in;
+  height: 11in;
+}
+
+/* Style variants --------------------------------------------------------- */
+body[data-style="modern"] .jakes-page {
+  --j-font: "Inter", "Source Sans 3", "Open Sans", system-ui, sans-serif;
+  --j-size: 10pt;
+  --j-line: 1.33;
+  --j-name: 22pt;
+  --j-heading: 11.5pt;
+  --j-section-gap: 0.28cm;
+}
+
+body[data-style="compact"] .jakes-page {
+  --j-size: 9.7pt;
+  --j-line: 1.22;
+  --j-name: 21.5pt;
+  --j-heading: 11.3pt;
+  --j-entry-gap: 0.17cm;
+  --j-section-gap: 0.2cm;
+  --j-pad-y: 0.95cm;
+  --j-pad-x: 1.1cm;
+}
+
+/* The bottom gap of a trailing section must not count as page overflow. */
+.jakes-content > .resume-section:last-child {
+  margin-bottom: 0;
+}
+
+/* Header ----------------------------------------------------------------- */
+.resume-header {
+  text-align: center;
+  margin-bottom: 0.28cm;
+}
+
+.resume-header h1 {
+  font-family: var(--j-font);
+  font-size: var(--j-name);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  line-height: 1.1;
+  margin: 0 0 2pt;
+  color: #111111;
+  text-transform: none;
+  transform: none;
+}
+
+.role-line {
+  font-size: calc(var(--j-size) + 0pt);
+  font-weight: 600;
+  color: #2b2b2b;
+  margin-bottom: 3pt;
+}
+
+.contact-bar {
+  font-size: calc(var(--j-size) - 0.7pt);
+  color: #111111;
+}
+
+.contact-bar a {
+  color: #111111;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.contact-sep {
+  margin: 0 6pt;
+  color: #444444;
+}
+
+/* Sections --------------------------------------------------------------- */
+.resume-section {
+  margin-bottom: var(--j-section-gap);
+}
+
+.resume-section h2 {
+  font-family: var(--j-font);
+  font-size: var(--j-heading);
+  font-weight: 700;
+  font-variant: small-caps;
+  letter-spacing: 0.04em;
+  margin: 0 0 0.14cm;
+  padding-bottom: 1.5pt;
+  border-bottom: var(--j-rule) solid #111111;
+  color: #111111;
+}
+
+.summary-text p {
+  margin: 0;
+  text-align: left;
+  font-size: calc(var(--j-size) - 0.5pt);
+  line-height: var(--j-line);
+}
+
+/* Entry grids ------------------------------------------------------------ */
+.jake-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.jake-entry {
+  margin-bottom: var(--j-entry-gap);
+}
+
+.jake-entry:last-child {
+  margin-bottom: 0;
+}
+
+.jake-row-top,
+.jake-row-sub {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.4cm;
+}
+
+.jake-title {
+  font-weight: 700;
+  font-size: var(--j-size);
+}
+
+.jake-date {
+  font-weight: 400;
+  font-size: calc(var(--j-size) - 0.5pt);
+  white-space: nowrap;
+}
+
+.jake-subtitle {
+  font-style: italic;
+  font-size: calc(var(--j-size) - 0.7pt);
+  color: #2b2b2b;
+}
+
+.jake-location {
+  font-style: italic;
+  font-size: calc(var(--j-size) - 0.7pt);
+  color: #2b2b2b;
+  white-space: nowrap;
+}
+
+.jake-description {
+  margin: 2pt 0;
+  font-size: calc(var(--j-size) - 0.7pt);
+}
+
+.jake-stack {
+  font-weight: 400;
+  font-style: italic;
+  color: #2b2b2b;
+}
+
+.jake-bullets {
+  margin: 2pt 0 0;
+  padding-left: 0.48cm;
+  list-style-type: disc;
+}
+
+.jake-bullets li {
+  font-size: calc(var(--j-size) - 0.6pt);
+  line-height: var(--j-line);
+  margin-bottom: 1.5pt;
+  padding-left: 1pt;
+}
+
+.jake-bullets li:last-child {
+  margin-bottom: 0;
+}
+
+.jake-tech-line {
+  font-size: calc(var(--j-size) - 1pt);
+  margin-top: 2pt;
+  color: #2b2b2b;
+}
+
+.jake-tech-line a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/* Skills ----------------------------------------------------------------- */
+.skills-block {
+  padding-left: 0.2cm;
+  font-size: calc(var(--j-size) - 0.5pt);
+  line-height: 1.32;
+}
+
+.skill-row {
+  margin-bottom: 2pt;
+}
+
+.skill-cat {
+  font-weight: 700;
+  margin-right: 4pt;
+}
+
+/* Print ------------------------------------------------------------------ */
+@page jakes-a4 {
+  size: A4 portrait;
+  margin: 1.1cm 1.25cm 0.95cm;
+}
+
+@page jakes-letter {
+  size: Letter portrait;
+  margin: 1.1cm 1.25cm 0.95cm;
+}
+
+@page jakes-a4-compact {
+  size: A4 portrait;
+  margin: 0.95cm 1.1cm;
+}
+
+@page jakes-letter-compact {
+  size: Letter portrait;
+  margin: 0.95cm 1.1cm;
+}
+
+@media print {
+  .cv-toolbar,
+  .fit-status {
+    display: none !important;
+  }
+
+  body[data-layout="jakes"] {
+    background: #ffffff;
+    width: auto;
+    height: auto;
+    min-height: 0;
+    margin: 0;
+  }
+
+  body[data-layout="jakes"] #layout-sidebar {
+    display: none !important;
+  }
+
+  body[data-layout="sidebar"] #layout-jakes {
+    display: none !important;
+  }
+
+  /* JS has already flowed the content into fixed-size sheets; each one is a
+     printed page. Page margins come from @page so every page is framed. */
+  body[data-layout="jakes"] .jakes-page {
+    page: jakes-a4;
+    width: auto;
+    height: auto;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+    box-shadow: none;
+    break-after: page;
+    page-break-after: always;
+  }
+
+  body[data-layout="jakes"] .jakes-page:last-child {
+    break-after: auto;
+    page-break-after: auto;
+  }
+
+  body[data-page="letter"] .jakes-page {
+    page: jakes-letter;
+  }
+
+  /* Compact uses tighter screen padding, so its printed page needs the same
+     margins or the sheets would reflow differently from the preview. */
+  body[data-style="compact"] .jakes-page {
+    page: jakes-a4-compact;
+  }
+
+  body[data-page="letter"][data-style="compact"] .jakes-page {
+    page: jakes-letter-compact;
+  }
+
+  .resume-header,
+  .resume-section h2,
+  .jake-row-top {
+    page-break-after: avoid;
+    break-after: avoid;
+  }
+
+  .jake-entry,
+  .jake-bullets li {
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+
+  .resume-section {
+    page-break-inside: auto;
+    break-inside: auto;
+  }
+
+  .jake-description,
+  .jake-bullets li,
+  .summary-text p {
+    orphans: 2;
+    widows: 2;
+  }
+}
