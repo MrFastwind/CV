@@ -175,6 +175,13 @@ Handlebars.registerPartial(
 );
 
 Handlebars.registerPartial(
+  "jakesFooter",
+  '<footer class="jakes-footer">' +
+    '<p><i>{{#if footer}}{{footer}}{{else}}I authorize the processing of personal data present in the CV according to the Regulation of the European Parliament (GDPR) 679/2016{{/if}}</i></p>' +
+  '</footer>'
+);
+
+Handlebars.registerPartial(
   "jakesResume",
   '<header class="resume-header">' +
     '<h1>{{name}}</h1>' +

@@ -61,6 +61,7 @@ function buildProfileContext(data, profileKey) {
     role: profile.role !== undefined ? profile.role : data.role,
     about: profile.about !== undefined ? profile.about : data.about,
     summary: profile.summary !== undefined ? profile.summary : data.summary,
+    footer: profile.footer !== undefined ? profile.footer : data.footer,
     projects: settings.show_projects === false
       ? []
       : resolveByIndex(data.projects, profile.projects, "project"),
@@ -155,6 +156,7 @@ function buildJakesContext(context) {
     name: context.name,
     role: context.role,
     summary: context.summary || "",
+    footer: context.footer,
     contacts: contacts,
     education: (context.education || []).map(function (e) {
       return {
@@ -195,7 +197,24 @@ function createJakesPage() {
   var content = document.createElement("div");
   content.className = "jakes-content";
   page.appendChild(content);
-  return { page: page, content: content };
+
+  var partial = Handlebars.partials.jakesFooter;
+  var footerHtml;
+  if (partial) {
+    footerHtml = typeof partial === "function"
+      ? partial(cvState.context || {})
+      : Handlebars.compile(partial)(cvState.context || {});
+  } else {
+    var footerText = (cvState.context && cvState.context.footer) ||
+      "I authorize the processing of personal data present in the CV according to the Regulation of the European Parliament (GDPR) 679/2016";
+    footerHtml = '<footer class="jakes-footer"><p><i>' + footerText + '</i></p></footer>';
+  }
+  var temp = document.createElement("div");
+  temp.innerHTML = footerHtml;
+  var footer = temp.firstElementChild;
+  page.appendChild(footer);
+
+  return { page: page, content: content, footer: footer };
 }
 
 function renderJakes() {
@@ -227,8 +246,10 @@ function paginateJakes(root, source) {
   var current = first.content;
 
   var style = window.getComputedStyle(first.page);
+  var footerEl = first.page.querySelector(".jakes-footer");
+  var footerHeight = footerEl ? footerEl.getBoundingClientRect().height : 0;
   var available = first.page.clientHeight -
-    parseFloat(style.paddingTop) - parseFloat(style.paddingBottom);
+    parseFloat(style.paddingTop) - parseFloat(style.paddingBottom) - footerHeight;
 
   function fits() {
     return current.getBoundingClientRect().height <= available + 0.5;
@@ -363,9 +384,11 @@ function measureJakesFit() {
 
   var last = pages[pages.length - 1];
   var content = last.querySelector(".jakes-content");
+  var footerEl = last.querySelector(".jakes-footer");
+  var footerHeight = footerEl ? footerEl.getBoundingClientRect().height : 0;
   var style = window.getComputedStyle(last);
   var available = last.clientHeight -
-    parseFloat(style.paddingTop) - parseFloat(style.paddingBottom);
+    parseFloat(style.paddingTop) - parseFloat(style.paddingBottom) - footerHeight;
   var used = content.getBoundingClientRect().height;
   var overflow = used > available + 1;
   var pct = available > 0 ? Math.round((used / available) * 100) : 0;

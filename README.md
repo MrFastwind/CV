@@ -63,6 +63,9 @@ All content lives in `data.json`:
   (`label` + `items`, no year counts).
 - `contacts` — the ATS contact bar uses `email`, `linkedin`, `github` and
   `location`; phone entries whose value contains "shared" are skipped.
+- `footer` — optional legal/privacy disclaimer shown across both layouts (defaults
+  to the European Parliament GDPR 679/2016 authorization statement). Can also be
+  overridden per profile.
 
 The ATS layout maps the existing fields automatically: `experiences[].position`
 becomes the role, `points` become bullets, and `skills` becomes a technology

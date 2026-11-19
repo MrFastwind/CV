@@ -119,6 +119,9 @@ body[data-layout="jakes"] {
   font-size: var(--j-size);
   line-height: var(--j-line);
   box-shadow: 0 4px 18px rgba(0, 0, 0, 0.14);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
 }
 
 body[data-page="letter"] .jakes-page {
@@ -320,6 +323,21 @@ body[data-style="compact"] .jakes-page {
   margin-right: 4pt;
 }
 
+/* Footer ----------------------------------------------------------------- */
+.jakes-footer {
+  margin: 0;
+  padding-top: 0.2cm;
+  text-align: center;
+  font-family: var(--j-font);
+  font-size: calc(var(--j-size) - 2.5pt);
+  line-height: 1.25;
+  color: #555555;
+}
+
+.jakes-footer p {
+  margin: 0;
+}
+
 /* Print ------------------------------------------------------------------ */
 @page jakes-a4 {
   size: A4 portrait;
@@ -405,6 +423,11 @@ body[data-style="compact"] .jakes-page {
 
   .jake-entry,
   .jake-bullets li {
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+
+  .jakes-footer {
     page-break-inside: avoid;
     break-inside: avoid;
   }
