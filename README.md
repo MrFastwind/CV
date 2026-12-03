@@ -59,8 +59,8 @@ All content lives in `data.json`:
   The current entries are placeholder projects, so `settings.show_projects` is
   `false` and the ATS section is hidden. Set it to `true` after filling in real
   projects.
-- `skill_groups` — categorized skills used by the ATS layout
-  (`label` + `items`, no year counts).
+- `programming` + `tech_skills` — compact skill list used by the ATS layout under
+  the summary (`name` + `years`, rendered as `Java 13y · Linux 13y`).
 - `contacts` — the ATS contact bar uses `email`, `linkedin`, `github` and
   `location`; phone entries whose value contains "shared" are skipped.
 - `footer` — optional legal/privacy disclaimer shown across both layouts (defaults

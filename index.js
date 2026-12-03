@@ -65,7 +65,6 @@ function buildProfileContext(data, profileKey) {
     projects: settings.show_projects === false
       ? []
       : resolveByIndex(data.projects, profile.projects, "project"),
-    skill_groups: profile.skill_groups !== undefined ? profile.skill_groups : data.skill_groups,
     tech_skills: resolveSkillsByName(data.tech_skills, profile.tech_skills),
     programming: resolveSkillsByName(data.programming, profile.programming),
     side_skills: profile.side_skills !== undefined ? profile.side_skills : data.side_skills,
@@ -187,7 +186,12 @@ function buildJakesContext(context) {
         link: p.link || ""
       };
     }),
-    skill_groups: context.skill_groups || []
+    techSkills: (context.programming || []).concat(context.tech_skills || []).map(function (skill) {
+      return {
+        name: skill.name,
+        years: String(skill.years || "").replace(/\s*years?$/i, "y")
+      };
+    })
   };
 }
 
@@ -297,7 +301,6 @@ function paginateJakes(root, source) {
     var wrapperClass = "";
     if (body && body.children.length > 1 &&
         (body.classList.contains("jake-list") ||
-         body.classList.contains("skills-block") ||
          body.classList.contains("summary-text"))) {
       wrapperTag = body.tagName;
       wrapperClass = body.className;

@@ -167,11 +167,11 @@ Handlebars.registerPartial(
 );
 
 Handlebars.registerPartial(
-  "jakesSkills",
-  '{{#each this}}<div class="skill-row">' +
-    '<span class="skill-cat">{{label}}:</span>' +
-    '<span>{{#each items}}{{#unless @first}}, {{/unless}}{{this}}{{/each}}</span>' +
-    '</div>{{/each}}'
+  "jakesTechSkills",
+  '{{#each this}}' +
+    '<span class="tech-skill">{{name}}{{#if years}} <span class="tech-years">{{years}}</span>{{/if}}</span>' +
+    '{{#unless @last}}<span class="tech-sep">&middot;</span>{{/unless}}' +
+    '{{/each}}'
 );
 
 Handlebars.registerPartial(
@@ -191,12 +191,12 @@ Handlebars.registerPartial(
     '<main class="resume-body">' +
     '{{#if summary}}<section class="resume-section"><h2>Summary</h2>' +
     '<div class="summary-text"><p>{{summary}}</p></div></section>{{/if}}' +
+    '{{#if techSkills.length}}<section class="resume-section"><h2>Technical Skills</h2>' +
+    '<div class="tech-skills-inline">{{> jakesTechSkills techSkills}}</div></section>{{/if}}' +
     '<section class="resume-section"><h2>Education</h2>{{> jakesEducation education}}</section>' +
     '<section class="resume-section"><h2>Experience</h2>' +
     '<ul class="jake-list">{{> jakesExperiences experiences}}</ul></section>' +
     '{{#if projects.length}}<section class="resume-section"><h2>Technical Projects</h2>' +
     '<ul class="jake-list">{{> jakesProjects projects}}</ul></section>{{/if}}' +
-    '<section class="resume-section"><h2>Technical Skills</h2>' +
-    '<div class="skills-block">{{> jakesSkills skill_groups}}</div></section>' +
     '</main>'
 );
